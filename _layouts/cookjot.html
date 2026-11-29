@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="zh-TW">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="{{ site.description | escape }}">
+  <title>{{ page.title | escape }}{% if page.url != '/' %}｜鍋邊記{% endif %}</title>
+  <link rel="icon" href="{{ '/website/icon.png' | relative_url }}" type="image/png">
+  <link rel="stylesheet" href="{{ '/website/style.css' | relative_url }}">
+</head>
+<body>
+  <header>
+    <nav class="wrap" aria-label="網站導覽">
+      {% if page.url == '/' %}<span aria-current="page">鍋邊記</span>{% else %}<a href="{{ '/' | relative_url }}">回首頁</a>{% endif %}
+      <a href="{{ '/guide/' | relative_url }}"{% if page.url == '/guide/' %} aria-current="page"{% endif %}>使用說明</a>
+      <a href="{{ '/privacy/' | relative_url }}"{% if page.url == '/privacy/' %} aria-current="page"{% endif %}>隱私權聲明</a>
+    </nav>
+  </header>
+  <main class="wrap">
+    {% if page.url == '/' %}<img class="icon" src="{{ '/website/icon.png' | relative_url }}" width="72" height="72" alt="">{% endif %}
+    {{ content }}
+  </main>
+  <footer><div class="wrap">鍋邊記 · <a href="https://github.com/peiyu66/CookJot">GitHub 專案</a></div></footer>
+</body>
+</html>

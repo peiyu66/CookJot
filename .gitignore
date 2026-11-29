@@ -1,0 +1,19 @@
+.DS_Store
+DerivedData/
+*.xcresult
+xcuserdata/
+
+# Local design history, working notes and test materials are not published.
+/AGENTS.md
+/design/
+/docs/*.md
+/website/.jekyll-cache/
+/.jekyll-cache/
+/_site/
+*.ipa
+*.mobileprovision
+*.provisionprofile
+*.p12
+*.pem
+*.key
+*.xcarchive

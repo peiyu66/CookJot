@@ -1,0 +1,19 @@
+title: 鍋邊記
+description: 給會做菜的人用的料理筆記
+lang: zh-TW
+markdown: kramdown
+kramdown:
+  input: GFM
+exclude:
+  - AGENTS.md
+  - CookJot
+  - CookJot.xcodeproj
+  - CookJotUITests
+  - Tests
+  - README.md
+  - design
+  - docs/iPhone原型與驗證.md
+  - docs/同類App參考.md
+  - docs/產品構想.md
+  - docs/設計決策紀錄.md
+  - docs/預設食材與烹調方式.md
