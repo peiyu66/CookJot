@@ -705,7 +705,7 @@ struct ItemEditor: View {
                     hierarchyField("分類", value: $kindName, options: Kind.allCases.map(\.displayName),
                                    example: "（必填）食材", identifier: "knowledge-kind", missing: clean(kindName).isEmpty)
                         .onChange(of: selectedKind) { _, next in
-                            shelf = next.flatMap { notebook.shelfNames($0).first } ?? ""
+                            shelf = next.flatMap { notebook.defaultShelf($0) } ?? ""
                             parentName = ""
                         }
                 } else {
@@ -756,7 +756,7 @@ struct ItemEditor: View {
         .inputActions(input)
         .onAppear {
             if homeBaseline == nil {
-                if existing == nil, shelf.isEmpty { shelf = notebook.shelfNames(kind).first ?? "" }
+                if existing == nil, shelf.isEmpty { shelf = notebook.defaultShelf(kind) ?? "" }
                 homeBaseline = fieldValues
             }
         }

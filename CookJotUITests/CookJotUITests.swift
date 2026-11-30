@@ -886,6 +886,20 @@ final class CookJotUITests: XCTestCase {
         XCTAssertTrue(button("step-picker-new").isHittable)
     }
 
+    func testKnowledgeSubcategoriesSortByName() {
+        tap("knowledge")
+        let all = button("shelf-全部")
+        let seafood = button("shelf-水產")
+        let staples = button("shelf-主食與餅皮")
+        let meat = button("shelf-肉類")
+        for chip in [all, seafood, staples, meat] { XCTAssertTrue(chip.waitForExistence(timeout: 5)) }
+        XCTAssertLessThan(all.frame.minX, seafood.frame.minX)
+        XCTAssertLessThan(seafood.frame.minX, staples.frame.minX)
+        XCTAssertLessThan(staples.frame.minX, meat.frame.minX)
+        seafood.tap()
+        XCTAssertTrue(seafood.isSelected)
+    }
+
     func testKnowledgeSubcategoriesStayBelowKindWhileScrolling() {
         tap("knowledge")
         let kind = button("食材")

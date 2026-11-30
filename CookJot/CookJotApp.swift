@@ -436,6 +436,15 @@ struct KnowledgeItem: Codable, Identifiable {
     }
 
     func shelfNames(_ kind: Kind) -> [String] {
+        activeShelvesInStoredOrder(kind).sorted {
+            Self.namePrecedes($0, $1, lhsID: $0, rhsID: $1)
+        }
+    }
+    func defaultShelf(_ kind: Kind) -> String? {
+        activeShelvesInStoredOrder(kind).first
+    }
+    // Keep the existing editor default and saved metadata independent of display order.
+    private func activeShelvesInStoredOrder(_ kind: Kind) -> [String] {
         let active = state.knowledge.filter { $0.kind == kind.rawValue }.map(\.shelf)
         let order = state.knowledgeShelves?[kind.rawValue] ?? kind.seedShelves.map(\.name)
         let present = Set(active)
@@ -470,7 +479,7 @@ struct KnowledgeItem: Codable, Identifiable {
         return visited
     }
     func renameShelf(_ kind: Kind, _ from: String, to name: String) -> String? {
-        let names = shelfNames(kind)
+        let names = activeShelvesInStoredOrder(kind)
         guard let index = names.firstIndex(of: from) else { return "次類已不存在。" }
         guard !name.isEmpty else { return "請輸入次類名稱。" }
         guard !names.contains(where: { $0 != from && Self.sameName($0, name) }) else { return "已有同名次類。" }
@@ -497,7 +506,7 @@ struct KnowledgeItem: Codable, Identifiable {
         guard usedItems(kind, items).isEmpty else { return "次類中有物件仍被食譜使用，未刪除任何物件。" }
         var next = state
         if next.knowledgeShelves == nil { next.knowledgeShelves = [:] }
-        next.knowledgeShelves?[kind.rawValue] = shelfNames(kind).filter { $0 != shelf }
+        next.knowledgeShelves?[kind.rawValue] = activeShelvesInStoredOrder(kind).filter { $0 != shelf }
         next.knowledge.removeAll { $0.kind == kind.rawValue && expectedIDs.contains($0.id) }
         for item in items { next.notes.removeValue(forKey: Term(kind, item.id).id) }
         state = next
@@ -558,7 +567,7 @@ struct KnowledgeItem: Codable, Identifiable {
 
     func saveItem(_ item: KnowledgeItem, note: String, parentName: String? = nil) -> String? {
         guard let kind = Kind(rawValue: item.kind) else { return "請選擇分類。" }
-        let names = shelfNames(kind)
+        let names = activeShelvesInStoredOrder(kind)
         var item = item
         item.shelf = names.first(where: { Self.sameName($0, item.shelf) }) ?? item.shelf
         if let problem = itemSaveProblem(item, parentName: parentName) { return problem }

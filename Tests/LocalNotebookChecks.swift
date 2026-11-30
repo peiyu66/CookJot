@@ -157,7 +157,7 @@ import Foundation
         let child = KnowledgeItem(id: "qa-child", kind: Kind.ingredients.rawValue, shelf: "測試次類", parentID: parent.id, name: "測試子項")
         precondition(notebook.saveItem(parent, note: "筆記") == nil)
         precondition(notebook.saveItem(child, note: "筆記") == nil)
-        precondition(notebook.shelves(.ingredients).last?.entries.first?.children.first?.id == child.id)
+        precondition(notebook.shelves(.ingredients).first { $0.name == parent.shelf }?.entries.first?.children.first?.id == child.id)
         var invalidParent = parent
         invalidParent.parentID = child.id
         precondition(notebook.saveItem(invalidParent, note: "") != nil)
@@ -232,6 +232,32 @@ import Foundation
         precondition(upgraded.shelves(.ingredients).map(\.name) == ["蛋與豆品"])
         precondition(upgraded.parents(.ingredients, shelf: "蛋與豆品", excluding: nil).map(\.id) == [older.id, newer.id])
         precondition(legacyDefaults.data(forKey: "notebook-v2") == originalData)
+
+        let shelf10 = KnowledgeItem(id: "qa-shelf-10", kind: Kind.ingredients.rawValue, shelf: "次類10", name: "測試10")
+        let shelf2 = KnowledgeItem(id: "qa-shelf-2", kind: Kind.ingredients.rawValue, shelf: "次類2", name: "測試2")
+        let veg = KnowledgeItem(id: "qa-veg", kind: Kind.ingredients.rawValue, shelf: "蔬菜", name: "測試蔬菜")
+        let seafood = KnowledgeItem(id: "qa-seafood", kind: Kind.ingredients.rawValue, shelf: "水產", name: "測試水產")
+        let cooking = KnowledgeItem(id: "qa-action", kind: Kind.methods.rawValue, shelf: "加熱", name: "測試烹飪")
+        let unordered = Notebook.State(recipes: [], notes: [:], knowledge: [shelf10, veg, cooking, shelf2, seafood],
+                                       categoryOrder: ["快炒", "火鍋"], collapsed: [],
+                                       knowledgeShelves: ["食材": ["蔬菜", "次類10", "已空次類", "次類2", "水產"]])
+        let unorderedData = try JSONEncoder().encode(unordered)
+        legacyDefaults.set(unorderedData, forKey: "notebook-v2")
+        let sortedNotebook = Notebook(defaults: legacyDefaults)
+        let sortedNames = sortedNotebook.shelfNames(.ingredients)
+        precondition(Set(sortedNames) == ["次類2", "次類10", "水產", "蔬菜"])
+        precondition(sortedNames.firstIndex(of: "次類2")! < sortedNames.firstIndex(of: "次類10")!)
+        precondition(sortedNames.firstIndex(of: "水產")! < sortedNames.firstIndex(of: "蔬菜")!)
+        precondition(sortedNotebook.shelves(.ingredients).map(\.name) == sortedNames)
+        precondition(sortedNotebook.shelfNames(.methods) == ["加熱"])
+        precondition(sortedNotebook.defaultShelf(.ingredients) == "蔬菜")
+        precondition(sortedNotebook.categories == ["快炒", "火鍋"])
+        precondition(legacyDefaults.data(forKey: "notebook-v2") == unorderedData)
+        precondition(sortedNotebook.renameShelf(.ingredients, "次類10", to: "次類1") == nil)
+        let renamed = Notebook(defaults: legacyDefaults)
+        precondition(renamed.shelfNames(.ingredients).filter { $0.hasPrefix("次類") } == ["次類1", "次類2"])
+        precondition(renamed.shelfItems(.ingredients, "次類1").map(\.id) == [shelf10.id])
+        print("PASS: active knowledge shelves sort by name without changing stored order or editor defaults")
 
         // Photo fields remain optional in data saved by earlier builds.
         let photoFreeRecipe = try JSONDecoder().decode(Recipe.self, from: Data("""
