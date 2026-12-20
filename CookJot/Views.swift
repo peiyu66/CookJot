@@ -145,7 +145,7 @@ struct Home: View {
     @State private var dragPreview: String?
     @State private var draggingCategory: String?
     enum HomeSheet: String, Identifiable {
-        case new, search, knowledge
+        case new, search, knowledge, about
         var id: Self { self }
     }
 
@@ -312,6 +312,12 @@ struct Home: View {
                     Button { sheet = .knowledge } label: { Label("知識庫", systemImage: "books.vertical") }
                         .accessibilityIdentifier("knowledge")
                 }
+                ToolbarItem(placement: .topBarLeading) {
+                    Button { sheet = .about } label: {
+                        Label("關於鍋邊記", systemImage: "info.circle").labelStyle(.iconOnly)
+                    }
+                    .accessibilityIdentifier("about-cookjot")
+                }
                 ToolbarItemGroup(placement: .topBarTrailing) {
                     Button {
                         withAnimation { notebook.setCollapsed(!allCollapsed, categories: groups) }
@@ -340,8 +346,77 @@ struct Home: View {
                 case .knowledge:
                     NavigationStack { Knowledge() }
                         .environment(\.homeExit, HomeExitRoute(finish: { sheet = nil }))
+                case .about:
+                    CookJotAbout()
                 }
             }
+        }
+    }
+}
+
+private struct CookJotAbout: View {
+    @Environment(\.dismiss) private var dismiss
+
+    private var versionText: String {
+        let version = Bundle.main.object(forInfoDictionaryKey: "CFBundleShortVersionString") as? String
+        let build = Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String
+        switch (version, build) {
+        case let (version?, build?): return "版本 \(version)（建置 \(build)）"
+        case let (version?, nil): return "版本 \(version)"
+        case let (nil, build?): return "建置 \(build)"
+        case (nil, nil): return "版本資訊未提供"
+        }
+    }
+
+    var body: some View {
+        NavigationStack {
+            List {
+                Section {
+                    VStack(spacing: 10) {
+                        Image("AboutIcon")
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: 72, height: 72)
+                            .clipShape(RoundedRectangle(cornerRadius: 16))
+                            .accessibilityHidden(true)
+                        Text("鍋邊記").font(.title2.bold())
+                        Text(versionText)
+                            .font(.subheadline.monospacedDigit())
+                            .foregroundStyle(.secondary)
+                            .accessibilityIdentifier("about-version")
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 18)
+                }
+                Section {
+                    websiteLink("隱私權政策", symbol: "hand.raised", page: "privacy", id: "about-privacy")
+                    websiteLink("使用說明", symbol: "book", page: "guide", id: "about-guide")
+                }
+            }
+            .navigationTitle("關於鍋邊記")
+            .navigationBarTitleDisplayMode(.inline)
+            .toolbar {
+                ToolbarItem(placement: .confirmationAction) {
+                    Button("完成") { dismiss() }.accessibilityIdentifier("about-close")
+                }
+            }
+        }
+    }
+
+    @ViewBuilder
+    private func websiteLink(_ title: String, symbol: String, page: String, id: String) -> some View {
+        if let url = URL(string: "https://peiyu66.github.io/CookJot/\(page)/") {
+            Link(destination: url) {
+                HStack {
+                    Label(title, systemImage: symbol)
+                    Spacer()
+                    Image(systemName: "arrow.up.right")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .accessibilityHidden(true)
+                }
+            }
+            .accessibilityIdentifier(id)
         }
     }
 }

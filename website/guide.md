@@ -21,3 +21,6 @@ permalink: /guide/
 
 ## 回報問題
 可到 [GitHub Issues](https://github.com/peiyu66/CookJot/issues) 回報。留言是公開的，請先遮蔽食譜、照片或截圖中的私人內容。
+
+## 查看版本與隱私權
+點首頁「知識庫」右邊的 ⓘ，即可查看 App 版本、建置號和隱私權政策。

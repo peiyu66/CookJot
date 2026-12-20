@@ -63,6 +63,34 @@ final class CookJotUITests: XCTestCase {
         XCTAssertFalse(button(slot + "-add").exists)
     }
 
+    func testAboutNextToKnowledgeShowsVersionAndLinks() {
+        let knowledge = button("knowledge")
+        let about = button("about-cookjot")
+        XCTAssertTrue(about.waitForExistence(timeout: 6))
+        XCTAssertTrue(knowledge.isHittable)
+        XCTAssertTrue(about.isHittable)
+        XCTAssertGreaterThanOrEqual(about.frame.minX, knowledge.frame.maxX - 1)
+        XCTAssertEqual(about.frame.midY, knowledge.frame.midY, accuracy: 5)
+        XCTAssertEqual(about.label, "關於鍋邊記")
+        about.tap()
+
+        let version = app.staticTexts["about-version"]
+        XCTAssertTrue(version.waitForExistence(timeout: 6), app.debugDescription)
+        XCTAssertNotNil(version.label.range(of: #"^版本 [0-9.]+（建置 [0-9.]+）$"#,
+                                           options: .regularExpression))
+        for id in ["about-privacy", "about-guide"] {
+            XCTAssertTrue(app.descendants(matching: .any).matching(identifier: id).firstMatch.isHittable)
+        }
+        let screenshot = XCTAttachment(screenshot: app.screenshot())
+        screenshot.name = "CookJot About"
+        screenshot.lifetime = .keepAlways
+        add(screenshot)
+
+        tap("about-close")
+        tap("knowledge")
+        XCTAssertTrue(app.navigationBars["知識庫"].waitForExistence(timeout: 6))
+    }
+
     func testPhotoImportPreviewShareAndRemove() {
         tap("recipe-魚鮮火鍋")
         addTestPhoto(at: "step-photo-1")
