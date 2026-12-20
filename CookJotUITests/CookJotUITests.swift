@@ -63,6 +63,24 @@ final class CookJotUITests: XCTestCase {
         XCTAssertFalse(button(slot + "-add").exists)
     }
 
+    func testStoreScreenshots() {
+        func capture(_ name: String) {
+            let image = XCTAttachment(screenshot: app.screenshot())
+            image.name = name
+            image.lifetime = .keepAlways
+            add(image)
+        }
+        XCTAssertTrue(button("recipe-魚鮮火鍋").waitForExistence(timeout: 8))
+        capture("01-recipes")
+        tap("recipe-魚鮮火鍋")
+        XCTAssertTrue(app.navigationBars["魚鮮火鍋"].waitForExistence(timeout: 8))
+        capture("02-recipe")
+        app.launch()
+        tap("knowledge")
+        XCTAssertTrue(app.navigationBars["知識庫"].waitForExistence(timeout: 8))
+        capture("03-knowledge")
+    }
+
     func testAboutNextToKnowledgeShowsVersionAndLinks() {
         let knowledge = button("knowledge")
         let about = button("about-cookjot")
